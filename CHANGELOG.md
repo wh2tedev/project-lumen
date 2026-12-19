@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.11.3] - 2026-12-19
+
+### Changed
+- Debian setup refreshes the package lists and, when a user is created, installs sudo for it.
+- Terminal sessions run apt non-interactively, which silences the debconf warnings.
+
 ## [0.11.2] - 2026-12-18
 
 ### Fixed

@@ -34,8 +34,18 @@ class DebianEnvironment(context: Context) {
             if (user != null) {
                 progress("Creating user…")
                 runInside("useradd -m -s /bin/bash -- $user && chpasswd", "$user:$password\nroot:$password\n")
+                progress("Installing sudo…")
+                // The name was validated by the caller, so it is safe inside this command.
+                runInside(
+                    "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y sudo && " +
+                        "mkdir -p /etc/sudoers.d && echo '$user ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ash && " +
+                        "chmod 440 /etc/sudoers.d/ash",
+                    "",
+                )
                 userFile.writeText(user)
             } else {
+                progress("Updating package lists…")
+                runInside("apt-get update", "")
                 userFile.delete()
             }
             marker.writeText("ok")
@@ -112,7 +122,7 @@ class DebianEnvironment(context: Context) {
     fun shellArguments(folder: File? = null, asRoot: Boolean = false) = arrayOf(
         "--link2symlink", "--kill-on-exit", "-0", "-r", root.path,
         "-b", "/dev", "-b", "/proc", "-b", "/sys", "-b", "/storage/emulated/0:/sdcard", "-w", folder?.path?.replaceFirst("/storage/emulated/0", "/sdcard") ?: "/root",
-        "/usr/bin/env", "-i", "HOME=/root", "TERM=xterm-256color", "LANG=C.UTF-8",
+        "/usr/bin/env", "-i", "HOME=/root", "TERM=xterm-256color", "LANG=C.UTF-8", "DEBIAN_FRONTEND=noninteractive",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     ) + (user?.takeIf { !asRoot }?.let {
         arrayOf("/bin/su", "-l", it, "-c", "cd \"\$0\" 2>/dev/null; exec bash -l", folder?.path?.replaceFirst("/storage/emulated/0", "/sdcard") ?: ".")
