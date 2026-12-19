@@ -55,6 +55,14 @@ fun CodeEditorView(
     val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
 
+    LaunchedEffect(document, document.jumpTo) {
+        document.jumpTo?.let { requested ->
+            val target = (requested - 1).coerceIn(0, document.content.lineCount - 1)
+            editor.setSelection(target, 0)
+            document.jumpTo = null
+        }
+    }
+
     DisposableEffect(editor, document) {
         editor.setText(document.content, true, null)
         val line = document.line.coerceIn(0, document.content.lineCount - 1)

@@ -4,10 +4,10 @@
 package dev.ash.feature.editor
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ash.core.workspace.TextFiles
@@ -30,6 +30,9 @@ class OpenDocument(file: File, val content: Content, val hasBom: Boolean, intern
         internal set
     internal var revision = 0
     internal var line = 0
+
+    /** One-shot request, 1-based, to move the cursor to a line once the view shows this document. */
+    var jumpTo by mutableStateOf<Int?>(null)
     internal var column = 0
 
     val language: CodeLanguage get() = CodeLanguage.of(file)
@@ -119,8 +122,8 @@ class EditorViewModel : ViewModel() {
         }
     }
 
-    fun open(file: File) {
-        documents.firstOrNull { it.file == file }?.let { active = it; return }
+    fun open(file: File, line: Int? = null) {
+        documents.firstOrNull { it.file == file }?.let { active = it; it.jumpTo = line; return }
         viewModelScope.launch {
             runCatching { withContext(Dispatchers.IO) { TextFiles.read(file) } }
                 .onSuccess { snapshot ->
@@ -129,6 +132,7 @@ class EditorViewModel : ViewModel() {
                         ?: OpenDocument(file, Content(snapshot.text), snapshot.hasBom, snapshot.lastModified)
                             .also(documents::add)
                     active = document
+                    document.jumpTo = line
                 }
                 .onFailure { message = it.message ?: "Could not open ${file.name}" }
         }

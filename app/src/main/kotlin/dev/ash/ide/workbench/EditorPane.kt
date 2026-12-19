@@ -79,6 +79,7 @@ internal fun EditorPane(
     var finding by remember { mutableStateOf(false) }
     var palette by remember { mutableStateOf(false) }
     var terminal by remember { mutableStateOf(false) }
+    var searching by remember { mutableStateOf(false) }
     val context = LocalContext.current.applicationContext
     val debian = remember { DebianEnvironment(context) }
     var closing by remember { mutableStateOf<OpenDocument?>(null) }
@@ -174,7 +175,7 @@ internal fun EditorPane(
                                         }
                                         ToolButton(AshIcons.Replace, "Find and replace") { finding = !finding }
                                         ToolButton(AshIcons.Command, "Commands") { palette = true }
-                                        ToolButton(AshIcons.Code, "Terminal") { if (debian.isInstalled) terminal = true else onSettings() }
+                                        ToolButton(AshIcons.Terminal, "Terminal") { if (debian.isInstalled) terminal = true else onSettings() }
                                     }
                                 }
                             }
@@ -198,11 +199,15 @@ internal fun EditorPane(
                 add(PaletteCommand("Move line down", AshIcons.Down) { LineActions.move(editor, 1) })
                 add(PaletteCommand("Close file", AshIcons.Close) { close(document) })
             }
-            add(PaletteCommand("Terminal", AshIcons.Command) { if (debian.isInstalled) terminal = true else onSettings() })
+            add(PaletteCommand("Search in project", AshIcons.Search) { searching = true })
+            add(PaletteCommand("Terminal", AshIcons.Terminal) { if (debian.isInstalled) terminal = true else onSettings() })
             add(PaletteCommand("Save all", AshIcons.Save) { editors.saveAll() })
             add(PaletteCommand("Settings", AshIcons.Settings, onSettings))
         }
         CommandPalette(workspace, commands, onDismiss = { palette = false }, onOpenFile = editors::open)
+    }
+    if (searching && workspace != null) {
+        ProjectSearchDialog(workspace.root, { file, line -> editors.open(file, line); searching = false }) { searching = false }
     }
     closing?.let { target ->
         Confirm("Close ${target.file.name}?", "Unsaved changes will be lost.", "Discard", { closing = null }) {

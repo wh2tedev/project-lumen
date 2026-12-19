@@ -56,7 +56,8 @@ object AshIcons {
     val Refresh: ImageVector get() = Icons.Rounded.Refresh
     val Collapse: ImageVector get() = Icons.Rounded.UnfoldLess
     val Settings: ImageVector get() = Icons.Rounded.Tune
-    val Command: ImageVector get() = Icons.Rounded.Terminal
+    val Terminal: ImageVector get() = Icons.Rounded.Terminal
+    val Command: ImageVector get() = Icons.Rounded.Search
     val Edit: ImageVector get() = Icons.Rounded.Edit
     val Copy: ImageVector get() = Icons.Rounded.ContentCopy
     val Trash: ImageVector get() = Icons.Rounded.Delete

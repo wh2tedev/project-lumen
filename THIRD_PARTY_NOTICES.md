@@ -5,6 +5,8 @@ PRoot (GPL-2.0) and talloc (LGPL-3.0) are bundled from Termux packages: https://
 
 Ash itself is Apache-2.0 (see `LICENSE`). Because Sora Editor is LGPL-2.1, its source, with our changes, is kept in `third_party/sora-editor` and built from this repository, so you can modify it and rebuild Ash.
 
+Language logos come from Devicon (MIT, copyright 2015 konpa and contributors; see `licenses/devicon-MIT.txt`), downloaded at build time. The logos are trademarks of their respective owners. Ash shows them only to identify file types and is not affiliated with or endorsed by any of them.
+
 PRoot (GPL-2.0) runs as a separate executable and is not linked into Ash.
 
 | Component | License |

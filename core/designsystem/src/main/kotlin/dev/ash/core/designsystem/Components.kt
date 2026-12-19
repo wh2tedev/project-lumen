@@ -3,6 +3,9 @@
 
 package dev.ash.core.designsystem
 
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -151,9 +154,16 @@ fun ShapedIcon(icon: ImageVector, modifier: Modifier = Modifier) {
     }
 }
 
-/** Colored language badge used by the tree, tabs and command palette. */
+/** Language logo when one is bundled, otherwise a colored text badge. Used by the tree, tabs and palette. */
 @Composable
 fun FileBadge(extension: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val logo = remember(extension) { FileIcons.resource(context, extension) }
+    if (logo != 0) Image(painterResource(logo), null, modifier.size(20.dp)) else TextBadge(extension, modifier)
+}
+
+@Composable
+private fun TextBadge(extension: String, modifier: Modifier = Modifier) {
     val (text, tint) = when (extension.lowercase()) {
         "kt", "kts" -> "K" to Color(0xFF9D7CFF)
         "java" -> "J" to Color(0xFFE07B45)

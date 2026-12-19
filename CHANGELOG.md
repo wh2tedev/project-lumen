@@ -4,6 +4,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-18
+
+### Added
+- Project-wide search (command palette, "Search in project") with regex and case options; results open at their line.
+- Language logos from Devicon (MIT) in the tree, tabs and palette. They are downloaded at build time.
+- Unit tests for project search.
+
+### Changed
+- Terminal and command palette actions use matching icons.
+
 ## [0.11.3] - 2026-12-19
 
 ### Changed
