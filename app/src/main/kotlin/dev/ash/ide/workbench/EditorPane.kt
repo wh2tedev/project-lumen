@@ -3,6 +3,7 @@
 
 package dev.ash.ide.workbench
 
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalContext
 import dev.ash.ide.TerminalPanel
 import androidx.compose.material3.FilledTonalButton
@@ -150,15 +151,17 @@ internal fun EditorPane(
                     Column(Modifier.padding(top = 8.dp)) {
                         AnimatedVisibility(
                             finding,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut(),
+                            enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                            exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
                         ) { FindBar(editor) { finding = false } }
                         CodeEditorView(editors, editor, document, settings, darkTheme, Modifier.weight(1f).fillMaxWidth())
+                        val offsetSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+                        val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                         AnimatedContent(
                             typing,
                             Modifier.fillMaxWidth(),
                             transitionSpec = {
-                                (slideInVertically { it / 2 } + fadeIn()) togetherWith fadeOut()
+                                (slideInVertically(offsetSpec) { it / 2 } + fadeIn(fadeSpec)) togetherWith fadeOut(fadeSpec)
                             },
                             label = "accessory",
                         ) { keyboardOpen ->
@@ -183,7 +186,11 @@ internal fun EditorPane(
                     }
                 }
             }
-            AnimatedVisibility(terminal, enter = expandVertically(), exit = shrinkVertically()) {
+            AnimatedVisibility(
+                terminal,
+                enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+            ) {
                 TerminalPanel(debian, explorer.workspace?.root, Modifier.fillMaxWidth()) { terminal = false }
             }
         }

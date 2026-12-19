@@ -154,46 +154,63 @@ fun ShapedIcon(icon: ImageVector, modifier: Modifier = Modifier) {
     }
 }
 
-/** Language logo when one is bundled, otherwise a colored text badge. Used by the tree, tabs and palette. */
+/** Small cookie-shaped icon container used by list items, section headers and the settings hero. */
+@Composable
+fun SmallShapedIcon(
+    icon: ImageVector,
+    modifier: Modifier = Modifier,
+    container: Color = MaterialTheme.colorScheme.secondaryContainer,
+    content: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+) {
+    Box(modifier.size(44.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(container), Alignment.Center) {
+        Icon(icon, null, Modifier.size(22.dp), content)
+    }
+}
+
+/** Single-color language logo when one is bundled, otherwise a text badge. Used by the tree, tabs and palette. */
 @Composable
 fun FileBadge(extension: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val logo = remember(extension) { FileIcons.resource(context, extension) }
-    if (logo != 0) Image(painterResource(logo), null, modifier.size(20.dp)) else TextBadge(extension, modifier)
+    if (logo != 0) Icon(painterResource(logo), null, modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant) else TextBadge(extension, modifier)
 }
 
 @Composable
 private fun TextBadge(extension: String, modifier: Modifier = Modifier) {
-    val (text, tint) = when (extension.lowercase()) {
-        "kt", "kts" -> "K" to Color(0xFF9D7CFF)
-        "java" -> "J" to Color(0xFFE07B45)
-        "xml", "html" -> "<>" to Color(0xFF4FA860)
-        "js", "mjs", "cjs", "jsx" -> "JS" to Color(0xFFC79A1F)
-        "ts", "tsx" -> "TS" to Color(0xFF3D7FD1)
-        "c", "h" -> "C" to Color(0xFF5C7CC9)
-        "cpp", "hpp", "cc" -> "C+" to Color(0xFF5C7CC9)
-        "cs" -> "C#" to Color(0xFF8A5FBF)
-        "go" -> "Go" to Color(0xFF00A0C6)
-        "rs" -> "Rs" to Color(0xFFC0703A)
-        "php" -> "P" to Color(0xFF7A80B8)
-        "rb" -> "Rb" to Color(0xFFC94C4C)
-        "swift" -> "Sw" to Color(0xFFE8663D)
-        "dart" -> "D" to Color(0xFF2F9FD0)
-        "css", "scss", "less" -> "#" to Color(0xFF4C7FD6)
-        "sh", "bash" -> "\$" to Color(0xFF6E9E4F)
-        "sql" -> "Q" to Color(0xFF3F9C8F)
-        "yml", "yaml", "ini", "properties" -> "≡" to Color(0xFF9C8AA5)
-        "gradle", "groovy" -> "G" to Color(0xFF4A9A9A)
-        "py" -> "Py" to Color(0xFF3D8FD1)
-        "md" -> "M" to Color(0xFF2FA4A4)
-        "json", "toml" -> "{}" to Color(0xFFC77D9D)
-        else -> "·" to Color(0xFF8A8996)
+    val text = when (extension.lowercase()) {
+        "kt", "kts" -> "K"
+        "java" -> "J"
+        "xml", "html" -> "<>"
+        "js", "mjs", "cjs", "jsx" -> "JS"
+        "ts", "tsx" -> "TS"
+        "c", "h" -> "C"
+        "cpp", "hpp", "cc" -> "C+"
+        "cs" -> "C#"
+        "go" -> "Go"
+        "rs" -> "Rs"
+        "php" -> "P"
+        "rb" -> "Rb"
+        "swift" -> "Sw"
+        "dart" -> "D"
+        "css", "scss", "less" -> "#"
+        "sh", "bash" -> "\$"
+        "sql" -> "Q"
+        "yml", "yaml", "ini", "properties" -> "≡"
+        "gradle", "groovy" -> "G"
+        "py" -> "Py"
+        "md" -> "M"
+        "json", "toml" -> "{}"
+        else -> "·"
+    }
+    if (text == "·") {
+        Icon(AshIcons.File, null, modifier.size(20.dp), MaterialTheme.colorScheme.outline)
+        return
     }
     Box(
-        modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(tint.copy(alpha = 0.18f)),
+        modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = tint, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 

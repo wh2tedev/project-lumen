@@ -3,6 +3,15 @@
 
 package dev.ash.feature.settings
 
+import dev.ash.core.designsystem.SmallShapedIcon
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,8 +59,8 @@ fun SettingsScreen(settings: AppSettings, version: String, onChange: (AppSetting
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-            extra()
-            Header("Appearance")
+            Hero(version)
+            Header("Appearance", AshIcons.Palette)
             Card(0, 2) {
                 Text("Theme")
                 ChoiceGroup(ThemeMode.entries, settings.theme, { it.name.lowercase().replaceFirstChar(Char::uppercase) }) {
@@ -65,7 +74,8 @@ fun SettingsScreen(settings: AppSettings, version: String, onChange: (AppSetting
                 offset = 1,
             )
 
-            Header("Editor")
+            Header("Editor", AshIcons.Code)
+            CodePreview(editor.fontSize, editor.lineNumbers)
             Card(0, 9) {
                 Text("Font size · ${editor.fontSize.roundToInt()} sp")
                 Slider(
@@ -93,7 +103,7 @@ fun SettingsScreen(settings: AppSettings, version: String, onChange: (AppSetting
                 offset = 2,
             )
 
-            Header("Typing")
+            Header("Typing", AshIcons.Edit)
             Switches(
                 listOf(
                     Option("Auto close tags", "Complete HTML, XML and JSX tags", editor.autoCloseTags) {
@@ -116,20 +126,59 @@ fun SettingsScreen(settings: AppSettings, version: String, onChange: (AppSetting
                     },
                 ),
             )
-            Header("About")
-            GroupedItem(0, 1, "Ash", subtitle = "Version $version")
+            Header("Terminal and Linux", AshIcons.Terminal)
+            extra()
+            Header("About", AshIcons.Settings)
+            GroupedItem(0, 3, "Version", subtitle = version)
+            GroupedItem(1, 3, "License", subtitle = "Apache-2.0")
+            GroupedItem(2, 3, "Language logos", subtitle = "Devicon, MIT. Logos belong to their owners.")
         }
     }
 }
 
 @Composable
-private fun Header(text: String) {
-    Text(
-        text,
-        Modifier.padding(start = 8.dp, top = 20.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.titleSmallEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-    )
+private fun Header(text: String, icon: ImageVector) {
+    Row(Modifier.padding(start = 4.dp, top = 24.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(20.dp), MaterialTheme.colorScheme.primary)
+        Text(
+            text,
+            Modifier.padding(start = 12.dp),
+            style = MaterialTheme.typography.titleSmallEmphasized,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
+}
+
+@Composable
+private fun Hero(version: String) {
+    val colors = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth(), MaterialTheme.shapes.extraLarge, colors.primaryContainer) {
+        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            SmallShapedIcon(AshIcons.Code, container = colors.primary, content = colors.onPrimary)
+            Column(Modifier.padding(start = 16.dp)) {
+                Text("Ash", style = MaterialTheme.typography.titleLargeEmphasized, color = colors.onPrimaryContainer)
+                Text("Version $version", style = MaterialTheme.typography.bodyMedium, color = colors.onPrimaryContainer.copy(alpha = 0.7f))
+            }
+        }
+    }
+}
+
+/** Shows how the font size and line numbers will look in the editor. */
+@Composable
+private fun CodePreview(fontSize: Float, lineNumbers: Boolean) {
+    val lines = listOf("fun main() {", "    println(\"Hello, Ash\")", "}")
+    Surface(Modifier.fillMaxWidth().padding(bottom = 8.dp), MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surfaceContainerLowest) {
+        Column(Modifier.padding(16.dp)) {
+            lines.forEachIndexed { index, line ->
+                Row {
+                    if (lineNumbers) {
+                        Text("${index + 1}", Modifier.width(28.dp), color = MaterialTheme.colorScheme.outline, fontSize = fontSize.sp, fontFamily = FontFamily.Monospace)
+                    }
+                    Text(line, fontSize = fontSize.sp, fontFamily = FontFamily.Monospace)
+                }
+            }
+        }
+    }
 }
 
 @Composable

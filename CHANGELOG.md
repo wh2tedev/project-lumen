@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-18
+
+### Changed
+- Home: a "Continue" card for the last project, shaped icons, readable paths and an extended "Open folder" button.
+- Explorer: one compact action pill, aligned file icons and a neutral icon for unknown files.
+- Settings: hero header, section icons, live code preview, Terminal and Linux section and a fuller About.
+
+## [0.13.0] - 2026-12-18
+
+### Changed
+- Language icons are single-color and follow the theme.
+- The editor toolbar, terminal panel and folder picker use the Material 3 Expressive motion scheme.
+- Long-pressing a tree row gives haptic feedback, and predictive back is enabled.
+
 ## [0.12.0] - 2026-12-18
 
 ### Added

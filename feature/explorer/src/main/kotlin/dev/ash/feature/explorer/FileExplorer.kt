@@ -3,6 +3,10 @@
 
 package dev.ash.feature.explorer
 
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ripple
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -96,12 +100,14 @@ fun FileExplorer(
             }
             ToolButton(AshIcons.Close, "Close project", onClick = onCloseProject)
         }
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            TonalToolButton(AshIcons.NewFile, "New file") { prompt = Prompt.NewFile(workspace.root) }
-            TonalToolButton(AshIcons.NewFolder, "New folder") { prompt = Prompt.NewFolder(workspace.root) }
-            TonalToolButton(AshIcons.Refresh, "Refresh", onClick = viewModel::refresh)
-            TonalToolButton(AshIcons.Collapse, "Collapse all", onClick = viewModel::collapseAll)
-            TonalToolButton(AshIcons.Eye, "Show or hide dotfiles", onClick = viewModel::toggleHidden)
+        Surface(Modifier.fillMaxWidth().padding(vertical = 8.dp), CircleShape, MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                ToolButton(AshIcons.NewFile, "New file") { prompt = Prompt.NewFile(workspace.root) }
+                ToolButton(AshIcons.NewFolder, "New folder") { prompt = Prompt.NewFolder(workspace.root) }
+                ToolButton(AshIcons.Refresh, "Refresh", onClick = viewModel::refresh)
+                ToolButton(AshIcons.Collapse, "Collapse all", onClick = viewModel::collapseAll)
+                ToolButton(AshIcons.Eye, "Show or hide dotfiles", onClick = viewModel::toggleHidden)
+            }
         }
         Box(Modifier.weight(1f)) {
             LazyColumn(Modifier.fillMaxSize()) {
@@ -167,6 +173,7 @@ private fun TreeItem(modifier: Modifier, row: TreeRow, selected: Boolean, onClic
     val guide = colors.outlineVariant
 
     val interaction = remember { MutableInteractionSource() }
+    val haptic = LocalHapticFeedback.current
     val pressed by interaction.collectIsPressedAsState()
     val turn by animateFloatAsState(if (row.isExpanded) 90f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "chevron")
     val corner by animateDpAsState(if (selected || pressed) 22.dp else 10.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "rowShape")
@@ -181,7 +188,7 @@ private fun TreeItem(modifier: Modifier, row: TreeRow, selected: Boolean, onClic
             .fillMaxWidth()
             .clip(RoundedCornerShape(corner))
             .background(fill)
-            .combinedClickable(interaction, ripple(), onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(interaction, ripple(), onClick = onClick, onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLongClick() })
             .height(44.dp)
             .drawBehind {
                 // Indent guides, one per ancestor.

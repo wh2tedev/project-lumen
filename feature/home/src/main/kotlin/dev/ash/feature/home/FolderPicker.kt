@@ -3,6 +3,7 @@
 
 package dev.ash.feature.home
 
+import androidx.compose.ui.unit.IntOffset
 import android.os.Environment
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -65,13 +66,15 @@ fun FolderPicker(onDismiss: () -> Unit, onPicked: (File) -> Unit) {
             }
             TonalToolButton(AshIcons.Add, "New folder") { creating = true }
         }
+        val offsetSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+        val fadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         AnimatedContent(
             directory to version,
             Modifier.weight(1f).padding(vertical = 8.dp),
             transitionSpec = {
                 val side = if (targetState.first.path.length >= initialState.first.path.length) 1 else -1
-                (slideInHorizontally { side * it / 4 } + fadeIn()) togetherWith
-                    (slideOutHorizontally { -side * it / 4 } + fadeOut())
+                (slideInHorizontally(offsetSpec) { side * it / 4 } + fadeIn(fadeSpec)) togetherWith
+                    (slideOutHorizontally(offsetSpec) { -side * it / 4 } + fadeOut(fadeSpec))
             },
             label = "folders",
         ) { target -> FolderList(target.first, target.second) { directory = it } }
